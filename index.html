@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#260f1b">
+<title>A Little More Us | For Tejal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--wine:#2a101d;--wine2:#451c30;--rose:#e9aebd;--cream:#fff4ed;--muted:#d8bfc8;--gold:#e6c28d}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#57253d 0%,var(--wine) 54%,#160a11 100%);color:var(--cream);font-family:"DM Sans",sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E")}
+main{width:min(680px,100%);margin:auto;padding:24px 20px 70px;position:relative}
+.topline{text-align:center;color:var(--gold);letter-spacing:.24em;font-size:10px;text-transform:uppercase;margin:14px 0 34px}
+.screen{display:none;min-height:78vh;align-items:center;justify-content:center;flex-direction:column;text-align:center;animation:fade .8s ease both}.screen.active{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+h1,h2,.serif{font-family:"Playfair Display",serif;font-weight:500}
+h1{font-size:clamp(42px,10vw,68px);line-height:1.05;margin:12px 0 18px}
+h2{font-size:clamp(30px,7vw,43px);line-height:1.15;margin:8px 0 20px}
+p{color:var(--muted);line-height:1.85;font-size:15px;max-width:520px;margin:8px auto}
+.kicker{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:10px}
+.heart{font-size:35px;filter:drop-shadow(0 0 18px #e78da7);animation:pulse 2s infinite}
+@keyframes pulse{50%{transform:scale(1.13)}}
+.btn{border:1px solid #d994a9;background:linear-gradient(135deg,#b65b78,#843650);color:white;padding:15px 25px;border-radius:999px;font:600 13px "DM Sans";letter-spacing:.04em;cursor:pointer;margin:10px 5px;box-shadow:0 10px 30px #0b050a55;transition:.2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn.secondary{background:transparent;border-color:#956577;color:#f2d9e1}
+.envelope{width:min(290px,78vw);height:190px;position:relative;margin:22px auto 28px;cursor:pointer;filter:drop-shadow(0 20px 30px #08040888);transition:.4s}
+.env-body{position:absolute;inset:0;background:linear-gradient(145deg,#d98fa5,#9c4a68);border-radius:8px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.env-flap{position:absolute;inset:0;background:linear-gradient(145deg,#f0bdc9,#bd6c87);clip-path:polygon(0 0,100% 0,50% 58%);transform-origin:top;transition:transform .7s;z-index:2}
+.env-letter{position:absolute;left:8%;width:84%;height:82%;bottom:4%;background:#fff3ec;color:#54283b;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:"Playfair Display";font-style:italic;font-size:22px;transition:transform .7s;z-index:1}
+.envelope.open .env-flap{transform:rotateX(180deg);z-index:0}.envelope.open .env-letter{transform:translateY(-65px)}
+.hint{font-size:11px;letter-spacing:.12em;color:#cba8b5;text-transform:uppercase}
+.letter{background:linear-gradient(145deg,#fff6ef,#f5e4df);color:#51283a;border-radius:16px;padding:clamp(24px,6vw,42px);text-align:left;box-shadow:0 22px 60px #09050a77;border:1px solid #f4d6d8;max-width:560px;width:100%}
+.letter .to{font-family:"Playfair Display";font-size:24px;font-style:italic;color:#8b3f5a;margin-bottom:18px}
+.letter p{color:#684354;font-size:15px;line-height:1.95;margin:0 0 15px}
+.signature{font-family:"Playfair Display";font-style:italic;font-size:24px;color:#8b3f5a;margin-top:20px}
+.rule{width:56px;height:1px;background:var(--gold);margin:20px auto}
+.choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+.choice{background:#fff2ed12;border:1px solid #c58b9c;color:#f7e4e9;border-radius:14px;padding:15px 17px;cursor:pointer;font:500 13px "DM Sans";min-width:145px}
+.choice:hover{background:#a94d6b55}
+.card{width:100%;max-width:520px;border:1px solid #a96b805c;background:linear-gradient(145deg,#ffffff0d,#ffffff05);border-radius:22px;padding:28px 22px;box-shadow:0 20px 60px #08040866}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.detail{border:1px solid #a96b805c;border-radius:14px;padding:14px}
+.detail small{display:block;color:var(--gold);font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px}
+.detail strong{font-family:"Playfair Display";font-size:17px;font-weight:500}
+.note{font-size:11px;color:#bd9aa7;margin-top:14px}
+.petal{position:fixed;top:-30px;z-index:0;pointer-events:none;animation:fall linear forwards;color:#e8a2b5}
+@keyframes fall{to{transform:translateY(110vh) rotate(500deg);opacity:0}}
+.footer{text-align:center;color:#947282;font-size:10px;letter-spacing:.12em;margin-top:25px}
+@media(max-width:420px){.details{grid-template-columns:1fr 1fr}.letter p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="topline">A little something, just for you</div>
+
+  <section class="screen active" id="s1">
+    <div class="heart">♡</div>
+    <div class="kicker">For Tejal</div>
+    <h1>Before anything<br><em>else...</em></h1>
+    <p>I have something I want to say. No big speech, no excuses. Just me, being honest with you.</p>
+    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open the letter">
+      <div class="env-body"></div><div class="env-letter">A note for you ♡</div><div class="env-flap"></div>
+    </div>
+    <div class="hint">Tap the envelope to open</div>
+    <button class="btn" onclick="openLetter()">Open your letter</button>
+  </section>
+
+  <section class="screen" id="s2">
+    <div class="letter">
+      <div class="to">Dear Tejal,</div>
+      <p>I know I haven't been giving you the time and attention you deserve lately. And I'm sorry.</p>
+      <p>You shouldn't have to keep asking for my time or wonder whether you're important to me. You are. I may not have shown that well enough, and I don't want to brush it aside with a quick apology.</p>
+      <p>I want to do better — not just say the right things tonight, but make more space for you in the everyday moments too. You deserve to feel heard, valued and loved.</p>
+      <p>I'm not expecting one dinner or one message to fix everything. I just want to start by listening, being present, and reminding you how much you mean to me.</p>
+      <div class="signature">I'm sorry, and I care about you. ♡</div>
+    </div>
+    <button class="btn" onclick="show('s3')">Can I ask you something?</button>
+  </section>
+
+  <section class="screen" id="s3">
+    <div class="heart">♡</div>
+    <div class="kicker">One honest question</div>
+    <h2>Are you still a little mad at me?</h2>
+    <p>It's okay if you are. I won't argue with your feelings. I just want to understand and make things better.</p>
+    <div class="choices">
+      <button class="choice" onclick="show('s4')">A little bit 😒</button>
+      <button class="choice" onclick="show('s4')">Maybe... 🙃</button>
+      <button class="choice" onclick="show('s4')">Let's talk about it ❤️</button>
+    </div>
+    <p class="note">Every answer is okay. I really do want to listen.</p>
+  </section>
+
+  <section class="screen" id="s4">
+    <div class="kicker">If you're open to it...</div>
+    <h2>Can I take you out tonight?</h2>
+    <p>No distractions. No rushing. Just dinner, a little time together, and my full attention.</p>
+    <div class="card">
+      <div class="heart">♥</div>
+      <h2 style="font-size:32px;margin:8px 0">A dinner date?</h2>
+      <p>I'd love to make tonight about us.</p>
+      <div class="details">
+        <div class="detail"><small>When</small><strong>Tonight</strong></div>
+        <div class="detail"><small>With</small><strong>Just us two</strong></div>
+        <div class="detail"><small>Dress code</small><strong>Whatever feels you</strong></div>
+        <div class="detail"><small>My promise</small><strong>Phone away. You first.</strong></div>
+      </div>
+      <p class="note">We can choose the place and time together — whatever feels comfortable for you.</p>
+    </div>
+    <div class="choices">
+      <button class="btn" onclick="show('s5')">Yes, let's go ❤️</button>
+      <button class="btn secondary" onclick="show('s6')">I'd like to talk first</button>
+      <button class="btn secondary" onclick="show('s7')">Not tonight</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s5">
+    <div class="heart">♥</div>
+    <div class="kicker">You just made me smile</div>
+    <h1>It's a date,<br><em>Tejal.</em></h1>
+    <p>I'll plan the evening with you. And tonight, I promise to be present — not just physically there, but really there with you.</p>
+    <div class="rule"></div>
+    <h2 style="font-size:29px">Looking forward to us. ♡</h2>
+    <p class="note">P.S. You get to help pick the food. That's non-negotiable. 😉</p>
+  </section>
+
+  <section class="screen" id="s6">
+    <div class="heart">♡</div>
+    <div class="kicker">Of course</div>
+    <h2>I'll listen.</h2>
+    <p>You matter more than getting a yes to dinner. Tell me what's been on your mind. I want to understand, without interrupting or making excuses.</p>
+    <button class="btn" onclick="show('s4')">When you're ready, dinner is still my treat ❤️</button>
+  </section>
+
+  <section class="screen" id="s7">
+    <div class="heart">♡</div>
+    <div class="kicker">No pressure, ever</div>
+    <h2>That's okay, Tejal.</h2>
+    <p>Thank you for being honest. I still mean every word in that letter. I'll give you space, and when you're ready, I'd like to make more time for us.</p>
+    <p class="serif" style="font-style:italic;color:#f2c8d3;font-size:22px">You matter to me. Always.</p>
+  </section>
+
+  <div class="footer">MADE WITH CARE · JUST FOR TEJAL</div>
+</main>
+<script>
+const screens=[...document.querySelectorAll('.screen')];
+function show(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='s2') petals();}
+function openLetter(){document.getElementById('envelope').classList.add('open');setTimeout(()=>show('s2'),650);}
+document.getElementById('envelope').addEventListener('click',openLetter);
+document.getElementById('envelope').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLetter();}});
+function petals(){for(let i=0;i<13;i++){let p=document.createElement('div');p.className='petal';p.textContent=Math.random()>.5?'♥':'✿';p.style.left=Math.random()*100+'vw';p.style.animationDuration=(5+Math.random()*5)+'s';p.style.fontSize=(10+Math.random()*12)+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),10500);}}
+</script>
+</body>
+</html>
