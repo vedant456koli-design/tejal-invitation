@@ -114,12 +114,41 @@ p{color:var(--muted);line-height:1.85;font-size:15px;max-width:520px;margin:8px 
 @media(max-width:420px){.details{grid-template-columns:1fr 1fr}.letter p{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .send-status-error{color:#ffd0d8!important}.send-status-ok{color:#c9f2d2!important}
+
+/* Version 7: romantic letter reveal + continuous instrumental */
+.envelope{animation:envelopeFloat 3.8s ease-in-out infinite}
+@keyframes envelopeFloat{0%,100%{transform:translateY(0) rotate(-.5deg)}50%{transform:translateY(-9px) rotate(.5deg)}}
+.envelope:after{content:"♥";position:absolute;z-index:4;left:50%;top:42%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#f9d9d9,#a83e61 72%);border:2px solid #f4c9d2;color:#fff1f3;font-size:18px;box-shadow:0 4px 14px #5c1d35aa;transition:opacity .35s,transform .5s}
+.envelope.open:after{opacity:0;transform:translate(-50%,-50%) scale(1.5) rotate(20deg)}
+.envelope.open{animation:none}
+.letter{position:relative;overflow:hidden;opacity:0;transform:translateY(28px) scale(.97);animation:letterArrive 1s .08s cubic-bezier(.2,.75,.25,1) forwards}
+.letter:before{content:"";position:absolute;inset:12px;border:1px solid #d8b6b0;border-radius:10px;pointer-events:none;opacity:.7}
+.letter:after{content:"♡";position:absolute;right:24px;top:16px;color:#c98798;font-size:22px;opacity:.45}
+@keyframes letterArrive{to{opacity:1;transform:translateY(0) scale(1)}}
+.letter .to{animation:inkReveal .9s .45s both}
+.letter p{opacity:0;animation:inkReveal .85s both}
+.letter p:nth-of-type(1){animation-delay:.65s}
+.letter p:nth-of-type(2){animation-delay:1.05s}
+.letter p:nth-of-type(3){animation-delay:1.45s}
+.letter p:nth-of-type(4){animation-delay:1.85s}
+.letter .signature{opacity:0;animation:inkReveal 1s 2.25s both}
+@keyframes inkReveal{from{opacity:0;transform:translateY(9px);filter:blur(2px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+.letter:focus-within{box-shadow:0 25px 70px #09050a88,0 0 0 5px #e9aebd22}
+.music-toggle{position:fixed;right:15px;bottom:16px;z-index:80;border:1px solid #d9a1b3;background:#351323eF;color:#fff0f4;border-radius:999px;padding:11px 15px;font:600 11px "DM Sans";letter-spacing:.04em;box-shadow:0 8px 25px #08040866;cursor:pointer;backdrop-filter:blur(8px)}
+.music-toggle span{color:#f3b7c8;margin-right:5px}
+.music-toggle.playing{background:#7e3450}
+#s1 .hint{animation:hintGlow 2.4s ease-in-out infinite}
+@keyframes hintGlow{50%{color:#f5d4de;text-shadow:0 0 12px #ed9db8}}
+@media(prefers-reduced-motion:reduce){.envelope,.letter,.letter p,.letter .to,.letter .signature{animation:none!important;opacity:1;transform:none;filter:none}}
+
 </style>
 </head>
 <body>
 <div id="yesCurtain" aria-hidden="true"><div class="curtain-inner"><span class="curtain-heart">♥</span><div class="curtain-kicker">A little moment worth celebrating</div><div class="curtain-title">She said<br>yes!</div><div class="curtain-sub">THIS JUST MADE MY DAY</div></div></div>
 <main>
   <div class="topline">A little something, just for you</div>
+  <audio id="backgroundMusic" src="background-piano.mp3" preload="auto" loop></audio>
+  <button class="music-toggle" id="musicToggle" type="button" onclick="toggleMusic()" aria-label="Turn background music on or off"><span>♫</span> Music off</button>
 
   <section class="screen active" id="s1">
     <div class="heart">♡</div>
@@ -330,7 +359,26 @@ function restartStory(){
   document.getElementById('s5').classList.remove('cinematic-active');
   show('s1');
 }
-function openLetter(){document.getElementById('envelope').classList.add('open');setTimeout(()=>show('s2'),650);}
+let letterOpened=false;
+const music=document.getElementById('backgroundMusic');
+const musicToggle=document.getElementById('musicToggle');
+async function startMusic(){
+  if(!music) return;
+  try{ await music.play(); musicToggle.classList.add('playing'); musicToggle.innerHTML='<span>♫</span> Music on'; }
+  catch(e){ musicToggle.classList.remove('playing'); musicToggle.innerHTML='<span>♫</span> Tap for music'; }
+}
+function toggleMusic(){
+  if(!music) return;
+  if(music.paused){startMusic();}
+  else{music.pause();musicToggle.classList.remove('playing');musicToggle.innerHTML='<span>♫</span> Music off';}
+}
+function openLetter(){
+  if(letterOpened) return;
+  letterOpened=true;
+  startMusic();
+  document.getElementById('envelope').classList.add('open');
+  setTimeout(()=>show('s2'),650);
+}
 document.getElementById('envelope').addEventListener('click',openLetter);
 document.getElementById('envelope').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLetter();}});
 const noButton=document.getElementById('noButton');
