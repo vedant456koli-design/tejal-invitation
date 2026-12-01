@@ -82,6 +82,29 @@ p{color:var(--muted);line-height:1.85;font-size:15px;max-width:520px;margin:8px 
 .vibe-choice small{color:#d6b6c1;font-size:11px;margin-top:3px}
 .vibe-choice.selected{background:#a84e6a55;border-color:#f0b8c8;box-shadow:0 0 0 2px #e7a7ba22}
 .vibe-thanks{min-height:28px;color:#f4cbd6;font-size:13px}
+
+/* Version 5: a true, timed YES celebration */
+#yesCurtain{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle at center,#7d3452 0%,#351323 48%,#10070d 100%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .55s ease,visibility .55s ease}
+#yesCurtain.show{opacity:1;visibility:visible}
+.curtain-inner{text-align:center;padding:24px;transform:scale(.82);opacity:0}
+#yesCurtain.show .curtain-inner{animation:curtainReveal 1.15s .2s cubic-bezier(.2,.8,.2,1) forwards}
+.curtain-kicker{color:#f0c99a;font-size:11px;letter-spacing:.35em;text-transform:uppercase}
+.curtain-title{font:italic clamp(48px,13vw,82px)/1.02 'Playfair Display',serif;color:#fff4ed;margin:20px 0;text-shadow:0 0 35px #ff9dbd99}
+.curtain-heart{font-size:46px;display:block;animation:curtainPulse .85s ease-in-out infinite alternate}
+.curtain-sub{color:#f4cbd6;font-size:13px;letter-spacing:.12em}
+@keyframes curtainReveal{0%{opacity:0;transform:scale(.72) translateY(18px);filter:blur(8px)}65%{opacity:1;transform:scale(1.06);filter:blur(0)}100%{opacity:1;transform:scale(1)}}
+@keyframes curtainPulse{to{transform:scale(1.22);filter:drop-shadow(0 0 24px #ff9dbd)}}
+#s5.cinematic-active .yes-ribbon{animation:yesDrop .8s .3s both}
+#s5.cinematic-active .yes-card{animation:yesCardIn 1s .55s cubic-bezier(.2,.8,.2,1) both}
+#s5.cinematic-active .yes-next{animation:yesRise .8s 1.05s both}
+#s5.cinematic-active .yes-title{animation:yesRise 1s .12s both}
+@keyframes yesDrop{from{opacity:0;transform:translateY(-25px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes yesCardIn{from{opacity:0;transform:translateY(45px) scale(.92);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.cinema-burst{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+.cinema-burst i{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:#ffd7e2;box-shadow:0 0 18px 5px #f39bb8;animation:burstOut 1.35s ease-out forwards}
+@keyframes burstOut{to{transform:translate(var(--x),var(--y)) scale(.15);opacity:0}}
+@media(prefers-reduced-motion:reduce){#yesCurtain.show .curtain-inner,#s5.cinematic-active .yes-title,#s5.cinematic-active .yes-ribbon,#s5.cinematic-active .yes-card,#s5.cinematic-active .yes-next{animation:none!important;opacity:1;transform:none}}
+
 .no-tease-card{display:none;width:min(100%,470px);margin:14px auto 4px;padding:17px 19px;border:1px solid #e3a9ba;border-radius:16px;background:linear-gradient(135deg,#7d354f,#512237);color:#fff2f5;font:600 16px/1.5 "DM Sans";text-align:center;box-shadow:0 12px 32px #09040a88;animation:teasePop .25s ease both}
 .no-tease-card.show{display:block}
 @keyframes teasePop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -93,6 +116,7 @@ p{color:var(--muted);line-height:1.85;font-size:15px;max-width:520px;margin:8px 
 </style>
 </head>
 <body>
+<div id="yesCurtain" aria-hidden="true"><div class="curtain-inner"><span class="curtain-heart">♥</span><div class="curtain-kicker">A little moment worth celebrating</div><div class="curtain-title">She said<br>yes!</div><div class="curtain-sub">THIS JUST MADE MY DAY</div></div></div>
 <main>
   <div class="topline">A little something, just for you</div>
 
@@ -150,7 +174,7 @@ p{color:var(--muted);line-height:1.85;font-size:15px;max-width:520px;margin:8px 
       <p class="note">We can choose the place and time together — whatever feels comfortable for you.</p>
     </div>
     <div class="choices invite-choices" id="inviteChoices">
-      <button class="btn" onclick="show('s5')">Yes, let's go ❤️</button>
+      <button class="btn" onclick="acceptDate()">Yes, let's go ❤️</button>
       <button class="btn secondary" onclick="show('s6')">I'd like to talk first</button>
       <button class="btn no-button" id="noButton" type="button">No 🙈</button>
     </div>
@@ -212,23 +236,44 @@ p{color:var(--muted);line-height:1.85;font-size:15px;max-width:520px;margin:8px 
 </main>
 <script>
 const screens=[...document.querySelectorAll('.screen')];
-function show(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='s2') petals();if(id==='s5') celebrate();}
+function show(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='s2') petals();}
+function acceptDate(){
+  const curtain=document.getElementById('yesCurtain');
+  curtain.classList.add('show');
+  burstLight();
+  setTimeout(()=>{
+    curtain.classList.remove('show');
+    screens.forEach(s=>s.classList.toggle('active',s.id==='s5'));
+    window.scrollTo({top:0,behavior:'instant'});
+    const yes=document.getElementById('s5');
+    yes.classList.remove('cinematic-active');
+    void yes.offsetWidth;
+    yes.classList.add('cinematic-active');
+    celebrate();
+  },1900);
+}
+function burstLight(){
+  const burst=document.createElement('div');burst.className='cinema-burst';document.body.appendChild(burst);
+  for(let i=0;i<46;i++){
+    const ray=document.createElement('i');const angle=(Math.PI*2*i)/46;const distance=120+Math.random()*Math.max(innerWidth,innerHeight)*.55;
+    ray.style.setProperty('--x',Math.cos(angle)*distance+'px');ray.style.setProperty('--y',Math.sin(angle)*distance+'px');
+    burst.appendChild(ray);
+  }
+  setTimeout(()=>burst.remove(),1600);
+}
 function celebrate(){
   const layer=document.getElementById('confettiLayer');
-  if(!layer || layer.dataset.done==='yes') return;
-  layer.dataset.done='yes';
-  const bits=['♥','♡','✦','✧','🌸'];
-  for(let i=0;i<34;i++){
-    const piece=document.createElement('span');
-    piece.className='confetti-piece';
+  if(!layer) return;
+  layer.innerHTML='';
+  const bits=['♥','♡','✦','✧','🌸','✴','💗'];
+  for(let i=0;i<90;i++){
+    const piece=document.createElement('span');piece.className='confetti-piece';
     piece.textContent=bits[Math.floor(Math.random()*bits.length)];
-    piece.style.left=Math.random()*100+'%';
-    piece.style.animationDelay=(Math.random()*.9)+'s';
-    piece.style.setProperty('--drift',(Math.random()*150-75)+'px');
-    piece.style.fontSize=(12+Math.random()*15)+'px';
-    layer.appendChild(piece);
-    setTimeout(()=>piece.remove(),5000);
+    piece.style.left=Math.random()*100+'%';piece.style.animationDelay=(Math.random()*1.5)+'s';
+    piece.style.setProperty('--drift',(Math.random()*260-130)+'px');piece.style.fontSize=(13+Math.random()*19)+'px';
+    layer.appendChild(piece);setTimeout(()=>piece.remove(),5500);
   }
+  for(let i=0;i<18;i++)setTimeout(()=>petals(),i*180);
 }
 function chooseVibe(button,vibe){
   document.querySelectorAll('.vibe-choice').forEach(b=>b.classList.remove('selected'));
@@ -239,6 +284,7 @@ function restartStory(){
   document.getElementById('envelope').classList.remove('open');
   const layer=document.getElementById('confettiLayer');
   if(layer){layer.innerHTML='';layer.dataset.done='';}
+  document.getElementById('s5').classList.remove('cinematic-active');
   show('s1');
 }
 function openLetter(){document.getElementById('envelope').classList.add('open');setTimeout(()=>show('s2'),650);}
