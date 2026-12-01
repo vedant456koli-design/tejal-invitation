@@ -141,9 +141,23 @@ p{color:var(--muted);line-height:1.85;font-size:15px;max-width:520px;margin:8px 
 @keyframes hintGlow{50%{color:#f5d4de;text-shadow:0 0 12px #ed9db8}}
 @media(prefers-reduced-motion:reduce){.envelope,.letter,.letter p,.letter .to,.letter .signature{animation:none!important;opacity:1;transform:none;filter:none}}
 
+
+/* Version 8: gentle continuous flower + heart fall, only on the letter screen */
+#letterRain{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:50;display:none}
+#letterRain.active{display:block}
+#letterRain .rain-piece{position:absolute;top:-48px;left:0;opacity:0;line-height:1;will-change:transform,opacity;filter:drop-shadow(0 2px 3px #5a193522);animation:letterDrift var(--fall-time) linear forwards}
+@keyframes letterDrift{
+  0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}
+  9%{opacity:var(--piece-opacity)}
+  88%{opacity:var(--piece-opacity)}
+  100%{transform:translate3d(var(--sway),112vh,0) rotate(var(--spin));opacity:0}
+}
+@media(prefers-reduced-motion:reduce){#letterRain{display:none!important}}
+
 </style>
 </head>
 <body>
+<div id="letterRain" aria-hidden="true"></div>
 <div id="yesCurtain" aria-hidden="true"><div class="curtain-inner"><span class="curtain-heart">♥</span><div class="curtain-kicker">A little moment worth celebrating</div><div class="curtain-title">She said<br>yes!</div><div class="curtain-sub">THIS JUST MADE MY DAY</div></div></div>
 <main>
   <div class="topline">A little something, just for you</div>
@@ -313,13 +327,14 @@ async function sendChoices(){
 }
 
 const screens=[...document.querySelectorAll('.screen')];
-function show(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='s2') petals();}
+function show(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='s2') petals();else stopLetterRain();}
 function acceptDate(){
   const curtain=document.getElementById('yesCurtain');
   curtain.classList.add('show');
   burstLight();
   setTimeout(()=>{
     curtain.classList.remove('show');
+    stopLetterRain();
     screens.forEach(s=>s.classList.toggle('active',s.id==='s5'));
     window.scrollTo({top:0,behavior:'instant'});
     const yes=document.getElementById('s5');
@@ -410,7 +425,43 @@ function dodgeNo(){
 noButton.addEventListener('pointerenter',dodgeNo);
 noButton.addEventListener('click',dodgeNo);
 noButton.addEventListener('touchstart',e=>{e.preventDefault();dodgeNo();},{passive:false});
-function petals(){for(let i=0;i<13;i++){let p=document.createElement('div');p.className='petal';p.textContent=Math.random()>.5?'♥':'✿';p.style.left=Math.random()*100+'vw';p.style.animationDuration=(5+Math.random()*5)+'s';p.style.fontSize=(10+Math.random()*12)+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),10500);}}
+
+let letterRainTimer=null;
+const rainSymbols=['🌸','🌹','🌷','♡','♥','✿','❀'];
+function makeLetterRainPiece(){
+  const layer=document.getElementById('letterRain');
+  if(!layer || !document.getElementById('s2').classList.contains('active')) return;
+  if(layer.childElementCount>34) return;
+  const piece=document.createElement('span');
+  piece.className='rain-piece';
+  piece.textContent=rainSymbols[Math.floor(Math.random()*rainSymbols.length)];
+  const size=13+Math.random()*17;
+  piece.style.left=(Math.random()*100)+'vw';
+  piece.style.fontSize=size+'px';
+  piece.style.setProperty('--fall-time',(5.5+Math.random()*5.5)+'s');
+  piece.style.setProperty('--sway',((Math.random()-.5)*150)+'px');
+  piece.style.setProperty('--spin',((Math.random()>.5?1:-1)*(180+Math.random()*520))+'deg');
+  piece.style.setProperty('--piece-opacity',(0.42+Math.random()*.35).toFixed(2));
+  layer.appendChild(piece);
+  piece.addEventListener('animationend',()=>piece.remove(),{once:true});
+}
+function startLetterRain(){
+  const layer=document.getElementById('letterRain');
+  if(!layer) return;
+  stopLetterRain();
+  layer.innerHTML='';
+  layer.classList.add('active');
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for(let i=0;i<13;i++) setTimeout(makeLetterRainPiece,i*170);
+  letterRainTimer=setInterval(makeLetterRainPiece,430);
+}
+function stopLetterRain(){
+  if(letterRainTimer){clearInterval(letterRainTimer);letterRainTimer=null;}
+  const layer=document.getElementById('letterRain');
+  if(layer){layer.classList.remove('active');layer.innerHTML='';}
+}
+function petals(){startLetterRain();}
+
 </script>
 </body>
 </html>
