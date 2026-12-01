@@ -113,6 +113,7 @@ p{color:var(--muted);line-height:1.85;font-size:15px;max-width:520px;margin:8px 
 .footer{text-align:center;color:#947282;font-size:10px;letter-spacing:.12em;margin-top:25px}
 @media(max-width:420px){.details{grid-template-columns:1fr 1fr}.letter p{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.send-status-error{color:#ffd0d8!important}.send-status-ok{color:#c9f2d2!important}
 </style>
 </head>
 <body>
@@ -150,9 +151,9 @@ p{color:var(--muted);line-height:1.85;font-size:15px;max-width:520px;margin:8px 
     <h2>Are you still a little mad at me?</h2>
     <p>It's okay if you are. I won't argue with your feelings. I just want to understand and make things better.</p>
     <div class="choices">
-      <button class="choice" onclick="show('s4')">A little bit 😒</button>
-      <button class="choice" onclick="show('s4')">Maybe... 🙃</button>
-      <button class="choice" onclick="show('s4')">Let's talk about it ❤️</button>
+      <button class="choice" onclick="recordMood('A little bit 😒')">A little bit 😒</button>
+      <button class="choice" onclick="recordMood('Maybe... 🙃')">Maybe... 🙃</button>
+      <button class="choice" onclick="recordMood('Let’s talk about it ❤️')">Let's talk about it ❤️</button>
     </div>
     <p class="note">Every answer is okay. I really do want to listen.</p>
   </section>
@@ -175,10 +176,10 @@ p{color:var(--muted);line-height:1.85;font-size:15px;max-width:520px;margin:8px 
     </div>
     <div class="choices invite-choices" id="inviteChoices">
       <button class="btn" onclick="acceptDate()">Yes, let's go ❤️</button>
-      <button class="btn secondary" onclick="show('s6')">I'd like to talk first</button>
+      <button class="btn secondary" onclick="recordDecision('Would like to talk first');show('s6')">I'd like to talk first</button>
       <button class="btn no-button" id="noButton" type="button">No 🙈</button>
     </div>
-    <button class="honest-no" onclick="show('s7')">I really mean no — not tonight</button>
+    <button class="honest-no" onclick="recordDecision('No — not tonight');show('s7')">I really mean no — not tonight</button>
     <div class="no-tease-card" id="noTease" aria-live="assertive" role="status">🙈 Wait… give me one tiny chance to make it up to you?</div>
   </section>
 
@@ -213,7 +214,9 @@ p{color:var(--muted);line-height:1.85;font-size:15px;max-width:520px;margin:8px 
       <button class="vibe-choice" onclick="chooseVibe(this,'A relaxed, casual evening')"><span>🌙</span><strong>Relaxed & casual</strong><small>No fuss, just us</small></button>
     </div>
     <p id="vibeThanks" class="vibe-thanks" aria-live="polite">Choose whichever feels most like you. ❤️</p>
-    <button class="btn" onclick="show('s5')">Back to our little celebration ❤️</button>
+    <button class="btn" id="sendChoicesBtn" onclick="sendChoices()">Send my choices to Vedant ❤️</button>
+    <p id="sendStatus" class="note" aria-live="polite">Your choices will be sent to Vedant when you tap the button.</p>
+    <button class="btn secondary" onclick="show('s5')">Back to our little celebration ❤️</button>
   </section>
 
   <section class="screen" id="s6">
@@ -230,11 +233,56 @@ p{color:var(--muted);line-height:1.85;font-size:15px;max-width:520px;margin:8px 
     <h2>That's okay, Tejal.</h2>
     <p>Thank you for being honest. I still mean every word in that letter. I'll give you space, and when you're ready, I'd like to make more time for us.</p>
     <p class="serif" style="font-style:italic;color:#f2c8d3;font-size:22px">You matter to me. Always.</p>
+    <button class="btn" onclick="sendChoices()">Send my response to Vedant ❤️</button>
+    <p id="declineSendStatus" class="note" aria-live="polite">Your response will be sent when you tap the button.</p>
   </section>
 
   <div class="footer">MADE WITH CARE · JUST FOR TEJAL</div>
 </main>
 <script>
+
+// Configure this with the Web App URL from your Google Apps Script deployment.
+const RESPONSE_ENDPOINT = "https://script.google.com/macros/s/AKfycbwaHQq5j3qZEGv-ciUvZHYXvL-C8NwpGQbXZP1m51ggv3HUJYnbCvmjW8mHXQg7BWDM/exec";
+const responseData = {
+  recipient: "vedant456koli@gmail.com",
+  respondent: "Tejal",
+  mood: "",
+  decision: "",
+  dateVibe: "",
+  finalAction: "",
+  submittedAt: ""
+};
+function recordMood(value){ responseData.mood=value; show('s4'); }
+function recordDecision(value){ responseData.decision=value; }
+function chooseVibe(button,vibe){
+  document.querySelectorAll('.vibe-choice').forEach(b=>b.classList.remove('selected'));
+  button.classList.add('selected');
+  responseData.dateVibe=vibe;
+  document.getElementById('vibeThanks').textContent='I love that idea: '+vibe+'. Let’s decide the details together. ❤️';
+}
+async function sendChoices(){
+  const isDecline = responseData.decision === 'No — not tonight';
+  responseData.finalAction = isDecline ? 'Declined invitation' : (responseData.dateVibe ? 'Submitted date preference' : 'Submitted response');
+  responseData.submittedAt = new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'});
+  const status = document.getElementById(isDecline ? 'declineSendStatus' : 'sendStatus');
+  const button = document.getElementById('sendChoicesBtn');
+  if(!RESPONSE_ENDPOINT.startsWith('https://script.google.com/macros/s/')){
+    if(status){status.textContent='The response form is not connected yet. Please try again later.';status.className='note send-status-error';}
+    return;
+  }
+  if(button){button.disabled=true;button.textContent='Sending…';}
+  if(status){status.textContent='Sending your response…';status.className='note';}
+  try{
+    const payload = {...responseData};
+    await fetch(RESPONSE_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+    if(status){status.textContent='Thank you, Tejal. Your response has been sent to Vedant. ❤️';status.className='note send-status-ok';}
+    if(button){button.textContent='Response sent ❤️';}
+  }catch(err){
+    if(status){status.textContent='Could not send just now. Please try again.';status.className='note send-status-error';}
+    if(button){button.disabled=false;button.textContent='Try sending again ❤️';}
+  }
+}
+
 const screens=[...document.querySelectorAll('.screen')];
 function show(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='s2') petals();}
 function acceptDate(){
@@ -274,11 +322,6 @@ function celebrate(){
     layer.appendChild(piece);setTimeout(()=>piece.remove(),5500);
   }
   for(let i=0;i<18;i++)setTimeout(()=>petals(),i*180);
-}
-function chooseVibe(button,vibe){
-  document.querySelectorAll('.vibe-choice').forEach(b=>b.classList.remove('selected'));
-  button.classList.add('selected');
-  document.getElementById('vibeThanks').textContent='I love that idea: '+vibe+'. Let’s decide the details together. ❤️';
 }
 function restartStory(){
   document.getElementById('envelope').classList.remove('open');
