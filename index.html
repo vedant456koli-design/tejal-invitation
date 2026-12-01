@@ -49,8 +49,11 @@ p{color:var(--muted);line-height:1.85;font-size:15px;max-width:520px;margin:8px 
 .note{font-size:11px;color:#bd9aa7;margin-top:14px}
 .invite-choices{position:relative;min-height:72px;align-items:center}
 .no-button{position:relative;transition:left .18s ease,top .18s ease,transform .18s ease}
-.honest-no{border:0;background:transparent;color:#c9aab7;text-decoration:underline;text-underline-offset:4px;font:12px "DM Sans";padding:12px;cursor:pointer;margin-top:6px}
+.honest-no{border:0;background:transparent;color:#c9aab7;text-decoration:underline;text-underline-offset:4px;font:13px "DM Sans";padding:12px;cursor:pointer;margin-top:6px}
 .honest-no:hover{color:#fff0f4}
+.no-tease-card{display:none;width:min(100%,470px);margin:14px auto 4px;padding:17px 19px;border:1px solid #e3a9ba;border-radius:16px;background:linear-gradient(135deg,#7d354f,#512237);color:#fff2f5;font:600 16px/1.5 "DM Sans";text-align:center;box-shadow:0 12px 32px #09040a88;animation:teasePop .25s ease both}
+.no-tease-card.show{display:block}
+@keyframes teasePop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 .petal{position:fixed;top:-30px;z-index:0;pointer-events:none;animation:fall linear forwards;color:#e8a2b5}
 @keyframes fall{to{transform:translateY(110vh) rotate(500deg);opacity:0}}
 .footer{text-align:center;color:#947282;font-size:10px;letter-spacing:.12em;margin-top:25px}
@@ -121,7 +124,7 @@ p{color:var(--muted);line-height:1.85;font-size:15px;max-width:520px;margin:8px 
       <button class="btn no-button" id="noButton" type="button">No 🙈</button>
     </div>
     <button class="honest-no" onclick="show('s7')">I really mean no — not tonight</button>
-    <p class="note" id="noTease" aria-live="polite">The little No button is feeling shy. 🙃</p>
+    <div class="no-tease-card" id="noTease" aria-live="assertive" role="status">🙈 Wait… give me one tiny chance to make it up to you?</div>
   </section>
 
   <section class="screen" id="s5">
@@ -161,11 +164,12 @@ document.getElementById('envelope').addEventListener('keydown',e=>{if(e.key==='E
 const noButton=document.getElementById('noButton');
 const tease=document.getElementById('noTease');
 const teaseLines=[
-  "Wait… what if I promise dessert too? 🍰",
-  "That little button has stage fright. 🙈",
-  "One cosy dinner? I'll even let you pick the dessert. ❤️",
-  "It's doing a tiny escape act. Much like my attention span lately… I'm working on it. 😅",
-  "Okay, okay… I just really hoped you'd say yes. 💗"
+  "🙈 Wait… give me one tiny chance to make it up to you?",
+  "I know I've been distracted. Can I give you my full attention tonight? ❤️",
+  "That NO is moving faster than I did when you needed my time. I'm sorry. 🥺",
+  "Just one evening, phones away and properly present with you? 💗",
+  "Okay, I'm being persistent… but I promise I'll listen too. ❤️",
+  "I miss having proper time with you. Would you let me try again? 🌷"
 ];
 let teaseCount=0;
 function dodgeNo(){
@@ -178,6 +182,9 @@ function dodgeNo(){
   noButton.style.left=x+'px';
   noButton.style.top=y+'px';
   tease.textContent=teaseLines[teaseCount%teaseLines.length];
+  tease.classList.remove('show');
+  void tease.offsetWidth;
+  tease.classList.add('show');
   teaseCount++;
 }
 noButton.addEventListener('pointerenter',dodgeNo);
